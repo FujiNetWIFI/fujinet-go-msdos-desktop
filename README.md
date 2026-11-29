@@ -1,21 +1,21 @@
 # FujiNet Go — MS-DOS
 
 IBM PCs from the 5150 to the Pentium with a built-in
-[FujiNet](https://fujinet.online/) on a serial port: boot FreeDOS with
-FujiNet's driver, browse network hosts and the SD card in CONFIG, mount disk
+[FujiNet](https://fujinet.online/) on its ISA card or a serial port: boot
+FreeDOS, browse network hosts and the SD card in CONFIG, mount disk
 images as DOS drives, and run network programs, all in one desktop app. A
 member of the FujiNet Go desktop family.
 
 | | |
 |---|---|
-| **Emulator** | [86Box](https://86box.net/), the [FujiNetWIFI fork](https://github.com/FujiNetWIFI/86Box/tree/feat/fujinet) (upstream plus its `fujinet` COM device and `EMBEDDED_HOST`), built in as a static library. |
+| **Emulator** | [86Box](https://86box.net/), the [FujiNetWIFI fork](https://github.com/FujiNetWIFI/86Box/tree/feat/fujinet) (upstream plus its `fujinet` COM device, the FujiNet ISA card and `EMBEDDED_HOST`), built in as a static library. |
 | **Machines** | IBM 5150 PC, IBM 5160 PC/XT, IBM 4860 PCjr, a typical 286 (AMI), 386 (ECS, Am386DX-40), 486 (DTK, 486DX2-66) and Pentium (ASUS P/I-P54TP4XE, 133 MHz). CPU, RAM and FPU per machine. |
 | **Video** | MDA, CGA, EGA, VGA, Trident TVGA 8900 SVGA; the PCjr's own. |
 | **Sound** | AdLib, Sound Blaster 1.0, 2.0, Pro 2, 16, AWE32, Gravis UltraSound; MT-32 / CM-32L MIDI. PC speaker always; the PCjr's SN76489. |
 | **Drives** | Floppies (360K–2.88M) and hard disk images (raw or VHD). The 5150/5160 choose their controller: IBM (Xebec), WD1002A-WX1, DTC 5150X, Seagate ST-11M, XT-IDE; the rest use their built-in IDE. |
 | **BIOS** | Not included. **Machine ▸ Import BIOS…** takes files, folders or zips (86Box's ROM set works), matched by CRC-32. |
-| **FujiNet** | The firmware's `RS232` PC target, in-process as `libfujinet`, on COM1–COM4 (default **COM2**; the PCjr uses its own serial port): FujiBus over TCP **11516**, web UI **11517** (loopback). |
-| **Boot floppy** | Built in: FreeDOS 1.3 (PC-DOS 2.10 on the PCjr), `FUJINET.SYS` and FujiNet's DOS tools; CONFIG.SYS follows the COM port and speed. |
+| **FujiNet** | The firmware's `RS232` PC target, in-process as `libfujinet`, per machine either on the **FujiNet ISA card** (default; on the PCjr's side bus too), with its ROM and the real card's J3 I/O and ROM addresses, or on COM1–COM4 (the PCjr uses its own serial port): FujiBus over TCP **11516**, web UI **11517** (loopback). |
+| **Boot floppy** | Built in: FreeDOS 1.3 (PC-DOS 2.10 on the PCjr), `FUJINET.SYS` and FujiNet's DOS tools; CONFIG.SYS loads the driver only on a COM port, at its port and speed. |
 | **Controllers** | Skinned panel (Ctrl+Shift+K): the machine's own keyboard (IBM Model F on the 5150/5160, PCjr chiclet, 101-key Enhanced) and two Kraft joysticks; gamepads drive the game port; Map reassigns keys and buttons to the 16 joystick controls. |
 | **Frontends** | GNOME (GTK4/libadwaita), KDE (Qt6 Widgets), macOS (AppKit), Windows (Win32): display, Ctrl+Alt+Del and Reset buttons, Controllers panel, Preferences, FujiNet log, debugger, Help. |
 | **Packaging** | DEB/RPM/TGZ per Linux frontend, two Flatpaks, Windows zip and NSIS installer, macOS arm64 and x86_64 bundles. |
@@ -46,7 +46,8 @@ and Zydis are fetched at their pins (`cmake/Dependencies.cmake`);
 `-DBOX86_SRC=<checkout>` builds a local 86Box instead.
 
 The tests boot GLaBIOS (GPL, `core/tests/fixtures`) in place of IBM's BIOS,
-so they run anywhere, FujiNet netboot on every COM port included.
+so they run anywhere, FujiNet netboot on every COM port and the ISA card
+included.
 
 - **Flatpak:** `flatpak-builder --user --install build-flatpak
   build-aux/flatpak/online.fujinet.go.msdos.gnome.yml` (or `.kde.yml`).

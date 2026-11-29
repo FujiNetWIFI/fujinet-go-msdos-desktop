@@ -5,17 +5,17 @@ page in the app.
 
 # Getting started
 
-FujiNet Go MS-DOS is an IBM PC with a FujiNet on one of its serial ports.
-It runs the machines from the 1981 IBM PC to a Pentium on
-[86Box](https://86box.net/), boots FreeDOS with FujiNet's driver, and lets
-DOS use disk images and programs from the network.
+FujiNet Go MS-DOS is an IBM PC with a FujiNet ISA card in it, or a FujiNet
+on one of its serial ports. It runs the machines from the 1981 IBM PC to a
+Pentium on [86Box](https://86box.net/), boots FreeDOS and FujiNet's CONFIG,
+and lets DOS use disk images and programs from the network.
 
 1. **Import a BIOS.** No BIOS comes with the app. Use **Import BIOS…** on the
    first page, or in the Machine menu, and pick the BIOS files you have, a
    zip of them, or a folder such as an 86Box ROM set. See
    [BIOS and ROMs](#bios-and-roms).
-2. **The PC starts.** It boots the FujiNet boot floppy in A: and runs
-   FujiNet's CONFIG. On a 4.77 MHz PC or XT that takes about half a minute;
+2. **The PC starts.** The FujiNet card's ROM shows its banner, then the PC
+   boots the FujiNet boot floppy in A: and runs FujiNet's CONFIG. On a 4.77 MHz PC or XT that takes about half a minute;
    **Warp Speed** (<kbd>Ctrl+Shift+W</kbd>) gets there sooner.
 3. **Pick something in CONFIG.** Choose a host (the SD card or a server on
    the network), a disk image on it and a slot to mount it in. DOS sees each
@@ -58,10 +58,11 @@ The PC's screen fills the window. Above it, or beside the menus:
 - **Reset** presses the reset button: the PC starts again from cold
   (<kbd>Ctrl+Shift+R</kbd>). A new hard disk, and Preferences, take effect
   with a reset.
-- **The FujiNet light** is lit while the PC's COM port is connected to
-  FujiNet.
+- **The FujiNet light** is lit while the PC's FujiNet card, or its COM
+  port, is connected to FujiNet.
 - **The status line** says the machine, then FujiNet's state: *FujiNet on
-  COM2* (connected), *FujiNet waiting* (running, not connected yet),
+  the ISA card* or *FujiNet on COM2* (connected), *FujiNet waiting*
+  (running, not connected yet),
   *FujiNet stopped* or *FujiNet off* (*External FujiNet* for another
   instance). After that comes *Paused*, *Warp*,
   *Stopped* (the Debugger has stopped it), *Off*, or the speed when the
@@ -287,9 +288,9 @@ same for every machine.
   are the XT's.
 - **IBM 5160 PC/XT**: the same, with 256 to 640 KB.
 - **IBM 4860 PCjr**: an 8088 at 4.77 MHz, 128 to 640 KB, its own video and
-  sound (an SN76489), one 360K drive and its own serial port, which is
-  FujiNet's. It has no hard disk, and its cards and drives can't be
-  changed.
+  sound (an SN76489), one 360K drive and its own serial port. FujiNet's
+  card goes on its side bus, or FujiNet goes on that serial port. It has no
+  hard disk, and its cards and drives can't be changed.
 - **Typical 286**: an AMI BIOS board with a 286 (6 to 25 MHz), 512 KB to 8
   MB, VGA, a Sound Blaster Pro 2, a 1.2M and a 1.44M drive and IDE.
 - **Typical 386**: an ECS Panda 386V with an AMD Am386DX at 40 MHz (or an
@@ -412,14 +413,23 @@ in CONFIG.
 
 # The FujiNet boot floppy
 
-The built-in floppy boots FreeDOS with FujiNet's driver and runs CONFIG. (The
+The built-in floppy boots FreeDOS and runs CONFIG. (The
 PCjr can't run FreeDOS, so its built-in floppy is PC-DOS 2.10 with the same
 FujiNet files, always 360K.) It is in A: on every machine until you put another disk in, and **FujiNet Boot
 Floppy** in the drive's menu puts it back. It comes in the drive's size:
 360K for 5.25" drives, 720K, or 1.44M (also for a 2.88M drive).
 
-Its `CONFIG.SYS` loads `FUJINET.SYS` on FujiNet's COM port at its speed
-(Preferences ▸ Ports), and `FUJIPRN.SYS`, FujiNet's printer:
+With FujiNet on the ISA card, its `CONFIG.SYS` loads no driver: the
+card's ROM is FujiNet's disk and printer driver.
+
+```
+LASTDRIVE=Z
+FILES=20
+BUFFERS=20
+```
+
+With FujiNet on a serial port, it loads `FUJINET.SYS` on that port at its
+speed (Preferences ▸ FujiNet), and `FUJIPRN.SYS`, FujiNet's printer:
 
 ```
 DEVICE=FUJINET.SYS FUJI_PORT=2 FUJI_BPS=115200
@@ -448,10 +458,39 @@ stays. A newer app replaces it only if it is still as the app left it.
 
 # FujiNet
 
-The FujiNet is FujiNet's own firmware, running inside the app, on one of
-the PC's serial ports: COM2 unless set otherwise in Preferences ▸ Ports
-(the PCjr's is its built-in port). `FUJINET.SYS` on the boot floppy follows
-that port and its speed.
+The FujiNet is FujiNet's own firmware, running inside the app. The PC
+reaches it through the FujiNet ISA card, as the real card does, or through
+one of its serial ports, as FujiNet's RS-232 adapter does: Preferences ▸
+FujiNet ▸ **FujiNet interface**, kept for each machine. The card is the
+default. On a serial port it is COM2 unless set otherwise (the PCjr's is
+its built-in port), and `FUJINET.SYS` on the boot floppy follows that port
+and its speed.
+
+## The FujiNet ISA card
+
+The card is the FujiNet PC card: two I/O ports and an option ROM, on the
+ISA bus of the PC, XT and AT machines and on the PCjr's side bus. Its I/O
+and ROM addresses are set in Preferences ▸ FujiNet like the jumpers on the
+real card's J3 (see [FujiNet settings](#fujinet-settings)).
+
+- **At power-on** the ROM shows `FujiNet ISA ROM 1  I/O 02C0h  ROM CC00h`
+  and `Press SPACE for CONFIG` for about two seconds. Then the PC boots
+  its own disks: the boot floppy, which runs CONFIG through the ROM.
+- **SPACE** runs CONFIG from FujiNet's CONFIG disk instead, before DOS.
+  Leaving it boots the disk in FujiNet slot 1 as A:. Until Reset, every
+  boot then says `Booting FujiNet slot 1 (ESC: local disks)`; Ctrl+Alt+Del
+  keeps it, ESC goes back to the PC's disks.
+- **Drives**: the ROM adds FujiNet's slots as floppy units after the PC's
+  own. DOS gives them the letters it has for floppies: FreeDOS letters only
+  two units, so on a one-drive machine slot 1 is B: and the others have
+  none; PC-DOS 2.10 on the PCjr has B: to D:. With a hard disk the ROM adds
+  slots only up to two floppy units, unless **Four floppy units (FD4)** is
+  on.
+- **Printer**: the ROM is FujiNet's printer on the next free LPT.
+- `FUJINET.SYS` doesn't load while the ROM is there, and FujiNet's DOS
+  programs and CONFIG use the ROM.
+- A disk image of more than 255 tracks reads as *not ready* through the
+  ROM.
 
 ## CONFIG
 
@@ -487,31 +526,35 @@ megabyte).
 ## Turning it off
 
 Preferences ▸ FujiNet ▸ **FujiNet** turns the FujiNet off; the status line
-says *FujiNet off*. `FUJINET.SYS` on the boot floppy then waits for it
-forever, so boot a floppy of your own.
+says *FujiNet off*. CONFIG then finds no FujiNet, and on a serial port
+`FUJINET.SYS` on the boot floppy waits for it forever, so boot a floppy of
+your own.
 
 ## An external FujiNet
 
 Preferences ▸ FujiNet ▸ **Use external FujiNet** skips the built-in FujiNet
-and connects the PC's COM port to another FujiNet instance at the address
+and connects the PC's card or COM port to another FujiNet instance at the address
 you give, for example `192.168.1.20:11516`. Set that instance's `[BOIP]`
 section to listen there (`enabled=1`, `host`, `port`). The PC connects out,
 so the other FujiNet can start before or after it; the status line says
-*External FujiNet waiting* until it does, then *External FujiNet on COM2*.
+*External FujiNet waiting* until it does, then *External FujiNet on the
+ISA card* (or *on COM2*).
 FujiNet Web UI, Console Log and Restart FujiNet belong to the built-in
 FujiNet, so they say the FujiNet is external instead of opening; use the
 other instance's own. The Debugger's FujiNet packets still show the traffic.
 
 ## Behind the scenes
 
-- The link runs at the speed set in Preferences ▸ Ports, counted in the
-  PC's time: 115200 bps moves about 10 KB a second.
-- FujiNet and the PC's COM port talk over TCP port 11516 on 127.0.0.1;
-  nothing from outside can reach either port.
+- On a serial port the link runs at the speed set in Preferences ▸
+  FujiNet, counted in the PC's time: 115200 bps moves about 10 KB a
+  second. The card has no speed setting.
+- FujiNet and the PC's card or COM port talk over TCP port 11516 on
+  127.0.0.1; nothing from outside can reach either port.
 - FujiNet's settings are `fnconfig.ini` in the app's `fujinet` folder. It is
   written once and then left for FujiNet and you; only its `[BOIP]` section
   is set by the app on every start.
-- A serial mouse goes on the first COM port FujiNet is not using.
+- A serial mouse goes on the first COM port FujiNet is not using: COM1
+  with the card.
 
 # Preferences
 
@@ -621,12 +664,7 @@ IDE 40 MB, 120 MB, 250 MB, 504 MB and 2 GB.
 <!-- context: prefs/Ports -->
 ## Ports settings
 
-**FujiNet**
-
-| Setting | What it does |
-|---|---|
-| FujiNet port | COM1 (3F8h, IRQ 4), COM2 (2F8h, IRQ 3), COM3 (3E8h, IRQ 4) or COM4 (2E8h, IRQ 3); on the PCjr, its Built-in serial port (2F8h). FUJINET.SYS on the boot floppy follows it. |
-| FujiNet speed | 9600, 19200, 38400, 57600 or 115200 bits a second. |
+FujiNet's COM port is in [FujiNet settings](#fujinet-settings).
 
 **Mouse and joystick**
 
@@ -645,12 +683,29 @@ IDE 40 MB, 120 MB, 250 MB, 504 MB and 2 GB.
 | Setting | What it does |
 |---|---|
 | FujiNet | The FujiNet runtime inside the app. Off, there is no FujiNet; see [FujiNet](#turning-it-off). Greyed while an external FujiNet is in use. |
+| FujiNet interface | ISA card (the default) or Serial port: how the PC reaches FujiNet; see [The FujiNet ISA card](#the-fujinet-isa-card). Each machine keeps its own. |
+
+**Serial port**, greyed with the card:
+
+| Setting | What it does |
+|---|---|
+| COM port | COM1 (3F8h, IRQ 4), COM2 (2F8h, IRQ 3), COM3 (3E8h, IRQ 4) or COM4 (2E8h, IRQ 3); on the PCjr, its Built-in serial port (2F8h). FUJINET.SYS on the boot floppy follows it. |
+| Speed | 9600, 19200, 38400, 57600 or 115200 bits a second. |
+
+**ISA card**, greyed on a serial port. Set these as the real card's J3
+jumpers are:
+
+| Setting | What it does |
+|---|---|
+| I/O address | 2C0h (no jumpers), 2A0h (IO0), 280h (IO1) or 300h (IO0 + IO1): the card's two ports. 300h is not offered beside an XT-IDE. |
+| ROM address | CC000h (no jumpers), C8000h (ROM0), D0000h (ROM1) or D8000h (ROM0 + ROM1): the card's 8 KB ROM. C8000h is not offered beside an XT hard disk controller, D0000h beside an XT-IDE, and D0000h and D8000h not on the PCjr, whose side bus doesn't reach them. |
+| Four floppy units (FD4) | With a hard disk, FujiNet slots may use floppy units 2 and 3 (DOS 2.x letters them ahead of the hard disk). Always on for the PCjr. |
 
 **External FujiNet**
 
 | Setting | What it does |
 |---|---|
-| Use external FujiNet | Connect the PC's COM port to another FujiNet instead of the built-in one; see [An external FujiNet](#an-external-fujinet). Takes effect with a reset. |
+| Use external FujiNet | Connect the PC's card or COM port to another FujiNet instead of the built-in one; see [An external FujiNet](#an-external-fujinet). Takes effect with a reset. |
 | Address:port | Where that FujiNet listens for FujiBus: a host name or IPv4 address and a port, or just a port for this computer. Empty means `127.0.0.1:11516`. Not saved while it is not an address:port. |
 
 <!-- context: controllers -->
@@ -809,7 +864,7 @@ the PC when it changes, and **Remove** drops it.
 
 The CPU and its mode, the A20 line, the RAM, the memory map (every range
 the PC answers in), the interrupt controller, timer and DMA, the serial and
-parallel ports, the disks, and FujiNet's COM port.
+parallel ports, the disks, and FujiNet's card or COM port.
 
 <!-- context: debugger/trace -->
 ## Trace
@@ -857,11 +912,12 @@ be typed wherever an address goes. **Clear Symbols** forgets them.
 <!-- context: debugger/fujinet -->
 ## FujiNet packets
 
-- **FujiBus packets**: the last 512 messages between `FUJINET.SYS` and
-  FujiNet, each with its direction, device, command, length and first
-  bytes. **Clear** empties it.
-- **FujiNet's UART**: the COM port FujiNet is on, its speed, FIFO and
-  registers, and whether FujiNet is connected.
+- **FujiBus packets**: the last 512 messages between the PC (the card's
+  ROM, or `FUJINET.SYS`) and FujiNet, each with its direction, device,
+  command, length and first bytes. **Clear** empties it.
+- **FujiNet's UART**: with the card, its data and status ports, its ROM
+  address and the link; on a serial port, the COM port FujiNet is on, its
+  speed, FIFO and registers, and whether FujiNet is connected.
 
 <!-- context: debugger/video -->
 ## Video
@@ -983,6 +1039,11 @@ In the data folder:
   minute to come up. **Warp Speed** helps.
 - **FUJINET.SYS stops after Port: 2F8h**: it is waiting for a FujiNet that
   is off or stopped. Turn FujiNet on, or choose **Restart FujiNet**.
+- **The card's ROM says Waiting for FujiNet...**: FujiNet is off or
+  stopped; after 15 seconds (or ESC) the PC boots its own disks.
+- **A FujiNet slot has no drive letter**: with the card, DOS letters only
+  the floppy units it has room for; see
+  [The FujiNet ISA card](#the-fujinet-isa-card).
 - **FujiNet keeps restarting; it is stopped**: it rebooted three times in
   half a minute. **Restart FujiNet** starts it again; the console log says
   what went wrong.
@@ -1006,12 +1067,14 @@ version 3 or later. Copyright © 2026 Thomas Cherryhomes.
   emulator.
 - **The FujiNet firmware** (GPL-3.0-or-later) runs inside the app, and
   **FUJINET.SYS** and FujiNet's DOS programs (GPL-3.0) are on the boot
-  floppy.
+  floppy. The FujiNet ISA card's option ROM (GPL-3.0) is FujiNet's own,
+  from fujinet-msdos.
 - **FreeDOS** (GPL-2.0): the kernel and FreeCOM on the boot floppy.
 - **PC-DOS 2.10** (© IBM): the PCjr's boot floppy. IBM's software, not free
   software.
 - **Zydis** (MIT) disassembles for the Debugger.
-- No BIOS or other copyrighted ROM is part of the app; you import your own.
+- No BIOS or other copyrighted ROM is part of the app; you import your
+  own. The only ROM it carries is the FujiNet card's.
 
 [fujinet.online](https://fujinet.online/) ·
 [Report an issue](https://github.com/FujiNetWIFI/fujinet-go-msdos-desktop/issues)
