@@ -862,19 +862,20 @@ static void refresh_fujinet(DbgWin *self, gboolean force)
     static msdos_fuji_packet pkt[TRACE_MAX];
     static char uart[2048];
     GString *txt;
-    char note[200];
+    char note[200], where[64];
     int count = msdosdebug_fujinet_trace(self->dbg, pkt, TRACE_MAX), idx;
     const gboolean external = msdossession_fujinet_external(self->session) != 0;
     const gboolean fuji = msdossession_fujinet_running(self->session) != 0 || external;
 
+    msdossession_fujinet_where(self->session, where, sizeof where);
     if (!fuji)
         g_strlcpy(note, "FujiNet is off (Preferences \xe2\x96\xb8 FujiNet).", sizeof note);
     else if (external)
-        g_snprintf(note, sizeof note, "External FujiNet at %s on COM%d%s.",
-                   msdossession_boip_endpoint(self->session), msdossession_fujinet_com(self->session),
+        g_snprintf(note, sizeof note, "External FujiNet at %s on %s%s.",
+                   msdossession_boip_endpoint(self->session), where,
                    msdossession_fujinet_link(self->session) ? ", connected" : ", not connected");
     else
-        g_snprintf(note, sizeof note, "FujiNet is on COM%d%s.", msdossession_fujinet_com(self->session),
+        g_snprintf(note, sizeof note, "FujiNet is on %s%s.", where,
                    msdossession_fujinet_link(self->session) ? ", connected" : ", not connected");
     gtk_label_set_text(self->fuji_note, note);
     msdosdebug_uart(self->dbg, uart, sizeof uart);

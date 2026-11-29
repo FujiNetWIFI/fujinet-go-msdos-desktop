@@ -2030,17 +2030,17 @@ static NSString *stopText(const msdos_stop_snapshot *snap)
     if (total > TRACE_MAX) total = TRACE_MAX;
     const BOOL external = msdossession_fujinet_external(_session) != 0;
     const BOOL fuji = msdossession_fujinet_running(_session) != 0;
+    char where[64];
+    msdossession_fujinet_where(_session, where, (int)sizeof where);
 
     if (external)
-        _fujiNote.stringValue = [NSString stringWithFormat:@"External FujiNet at %s on COM%d%@.",
-                                 msdossession_boip_endpoint(_session),
-                                 msdossession_fujinet_com(_session),
+        _fujiNote.stringValue = [NSString stringWithFormat:@"External FujiNet at %s on %s%@.",
+                                 msdossession_boip_endpoint(_session), where,
                                  msdossession_fujinet_link(_session) ? @", connected" : @", not connected"];
     else if (!fuji)
         _fujiNote.stringValue = @"FujiNet is off (Preferences ▸ FujiNet).";
     else
-        _fujiNote.stringValue = [NSString stringWithFormat:@"FujiNet is on COM%d%@.",
-                                 msdossession_fujinet_com(_session),
+        _fujiNote.stringValue = [NSString stringWithFormat:@"FujiNet is on %s%@.", where,
                                  msdossession_fujinet_link(_session) ? @", connected" : @", not connected"];
     uart[0] = '\0';
     msdosdebug_uart(_dbg, uart, (int)sizeof uart);

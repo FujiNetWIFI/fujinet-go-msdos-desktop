@@ -1715,16 +1715,18 @@ void DebuggerWindow::refreshFujinet(bool force)
     static char uart[2048];
     const int count = msdosdebug_fujinet_trace(m_dbg, packets, TRACE_MAX);
     const bool external = msdossession_fujinet_external(m_session) != 0;
+    char where[64];
+    msdossession_fujinet_where(m_session, where, sizeof where);
     if (!msdossession_fujinet_running(m_session) && !external)
         m_fujiNote->setText(QStringLiteral("FujiNet is off (Preferences ▸ FujiNet)."));
     else if (external)
-        m_fujiNote->setText(QStringLiteral("External FujiNet at %1 on COM%2%3.")
+        m_fujiNote->setText(QStringLiteral("External FujiNet at %1 on %2%3.")
                                 .arg(QString::fromUtf8(msdossession_boip_endpoint(m_session)))
-                                .arg(msdossession_fujinet_com(m_session))
+                                .arg(QString::fromUtf8(where))
                                 .arg(msdossession_fujinet_link(m_session) ? QStringLiteral(", connected")
                                                                           : QStringLiteral(", not connected")));
     else
-        m_fujiNote->setText(QStringLiteral("FujiNet is on COM%1%2.").arg(msdossession_fujinet_com(m_session))
+        m_fujiNote->setText(QStringLiteral("FujiNet is on %1%2.").arg(QString::fromUtf8(where))
                                 .arg(msdossession_fujinet_link(m_session) ? QStringLiteral(", connected")
                                                                           : QStringLiteral(", not connected")));
     uart[0] = '\0';

@@ -1328,7 +1328,7 @@ static BOOL envOn(const char *name)
 {
     (void)sender;
     NSString *credits =
-        @"IBM PCs and compatibles, from the 5150 to a Pentium, with a FujiNet on a COM port. "
+        @"IBM PCs and compatibles, from the 5150 to a Pentium, with a FujiNet on an ISA card or a COM port. "
         @"The emulator is 86Box (GPL-2.0-or-later, the 86Box team), with the FujiNet firmware "
         @"(GPL-3.0-or-later) talking to FUJINET.SYS. The boot floppy is FreeDOS (GPL). The BIOS "
         @"ROMs are imported.\n\nThomas Cherryhomes — GPL-3.0-or-later\n";

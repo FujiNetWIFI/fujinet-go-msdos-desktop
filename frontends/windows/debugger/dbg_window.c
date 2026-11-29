@@ -1195,18 +1195,19 @@ static void refresh_fujinet(debugger *win, int force)
     static msdos_fuji_packet packets[TRACE_MAX];
     static char text[TRACE_MAX * 320 + 128];
     static char uart[2048];
-    char note[200];
+    char note[200], where[64];
     size_t len = 0;
     int count = msdosdebug_fujinet_trace(win->dbg, packets, TRACE_MAX), idx, follow;
 
+    msdossession_fujinet_where(win->session, where, sizeof where);
     if (msdossession_fujinet_external(win->session))
-        snprintf(note, sizeof note, "External FujiNet at %s on COM%d%s.",
-                 msdossession_boip_endpoint(win->session), msdossession_fujinet_com(win->session),
+        snprintf(note, sizeof note, "External FujiNet at %s on %s%s.",
+                 msdossession_boip_endpoint(win->session), where,
                  msdossession_fujinet_link(win->session) ? ", connected" : ", not connected");
     else if (!msdossession_fujinet_running(win->session))
         snprintf(note, sizeof note, "FujiNet is off (Preferences \xe2\x96\xb8 FujiNet).");
     else
-        snprintf(note, sizeof note, "FujiNet is on COM%d%s.", msdossession_fujinet_com(win->session),
+        snprintf(note, sizeof note, "FujiNet is on %s%s.", where,
                  msdossession_fujinet_link(win->session) ? ", connected" : ", not connected");
     set_label(win->fuji_note, note);
     uart[0] = '\0';
