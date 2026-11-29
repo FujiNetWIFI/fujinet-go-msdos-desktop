@@ -8,7 +8,7 @@
   <description>
     <p>
       The IBM PC, PC/XT and PCjr, and typical 286, 386, 486 and Pentium
-      machines, with a FujiNet on a serial port: browse network hosts from
+      machines, with a FujiNet ISA card or a FujiNet on a serial port: browse network hosts from
       FujiNet's CONFIG program, mount disk images over the network, and run
       network programs under DOS, all in one application.
     </p>
@@ -16,8 +16,9 @@
       The emulator is 86Box. MDA, CGA, EGA, VGA and Trident 8900 SVGA video,
       AdLib, Sound Blaster, Gravis UltraSound and MT-32 sound, floppy and hard
       disk images with the XT's common disk controllers. FujiNet runs inside
-      the application on the COM port of your choice, and a FreeDOS boot
-      floppy with FujiNet's driver and tools is built in.
+      the application, on the FujiNet ISA card with its option ROM, set up like
+      the real card's jumpers, or on the COM port of your choice; a FreeDOS
+      boot floppy with FujiNet's driver and tools is built in.
     </p>
     <p>
       The machines' BIOS ROMs are not included: import them from files,
@@ -63,7 +64,20 @@
     <!-- The CURRENT release templates its version from @PROJECT_VERSION@, so
          it cannot disagree with the tree; past releases are literal. The
          release job checks that this first entry is still a template. -->
-    <release version="@PROJECT_VERSION@" date="2026-11-25">
+    <release version="@PROJECT_VERSION@" date="2026-11-29">
+      <description>
+        <p>
+          FujiNet's ISA card: each machine can have FujiNet on the FujiNet PC card, as on the real hardware, or on a serial port as before. The card is the default; choose in Preferences ▸ FujiNet ▸ FujiNet interface. Its I/O address (2C0h, 2A0h, 280h or 300h) and ROM address (CC000h, C8000h, D0000h or D8000h) are set like the real card's J3 jumpers, and the PCjr takes it on its side bus.
+        </p>
+        <p>
+          The card's option ROM shows its banner at power-on: press SPACE for CONFIG before DOS, or let the built-in boot floppy run CONFIG as before. With the card the boot floppy loads no driver: the ROM is FujiNet's disk and printer driver. The COM port and speed settings moved from the Ports page to the FujiNet page.
+        </p>
+        <p>
+          The card's ROM is fujinet-msdos 23791d6. FujiNet's firmware moves to current master, and FUJINET.SYS to fujinet-msdos d2fd30f, which steps aside when the card's ROM is present.
+        </p>
+      </description>
+    </release>
+    <release version="0.10.1" date="2026-11-25">
       <description>
         <p>
           FujiNet's driver on the built-in boot floppies is now fujinet-msdos 75f5272. The old one gave a slow reply, such as the first answer from an HTTPS site, only about a tenth of a second, asked FujiNet to send it again, and then took the spare copy as the answer to the next command. Network programs got wrong data: the Game Lobby showed an empty list. Hard disk images with their own copy need FUJINET.SYS from the built-in boot floppy copied over it.
