@@ -116,7 +116,7 @@ modules:
       # sources already here.
       - type: git
         url: https://github.com/FujiNetWIFI/86Box
-        commit: e18cededc7f72941fc043cecc86757a70ab783b5
+        commit: 024fe6e22ee762ca0b212a61a7921f4b445194a9
         dest: third_party/86box
       # Pinned exactly as cmake/Dependencies.cmake (ZYDIS_VERSION, _SHA256).
       - type: archive
