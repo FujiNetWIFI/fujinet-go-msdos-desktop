@@ -23,6 +23,19 @@ static char *read_all(const char *path, int *n)
     return buf;
 }
 
+/* 86box.cfg is written in text mode: CRLF on Windows. Read it the same way. */
+static char *read_text(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    char *buf = malloc(65536);
+    size_t n;
+    if (!f) { free(buf); return NULL; }
+    n = fread(buf, 1, 65535, f);
+    buf[n] = 0;
+    fclose(f);
+    return buf;
+}
+
 static int count(const char *hay, const char *needle)
 {
     int k = 0;
@@ -56,10 +69,9 @@ static int enabled(msdossession *s, const char *key)
 static char *cfg_text(msdossession *s, const char *dir)
 {
     char path[700];
-    int n = 0;
     snprintf(path, sizeof path, "%s/86box.cfg", dir);
     CHECK(cfg86_write(s, path) == 0, "cfg86_write: %s", msdossession_last_error(s));
-    return read_all(path, &n);
+    return read_text(path);
 }
 
 static char *config_sys(msdossession *s)
