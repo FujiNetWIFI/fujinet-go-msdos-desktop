@@ -1,9 +1,10 @@
 # External source dependencies, provided by the build itself (no submodules).
 #
 #   86Box             the FujiNetWIFI fork (feat/fujinet): upstream 86Box plus
-#                     the fujinet COM device and EMBEDDED_HOST, added as a
+#                     the fujinet COM device, the FujiNet ISA card and
+#                     EMBEDDED_HOST, added as a
 #                     subproject by cmake/Box86Core.cmake.
-#   fujinet-firmware  FujiNetWIFI master + PR #2247 (fork pin); built as the in-process runtime by
+#   fujinet-firmware  FujiNetWIFI master; built as the in-process runtime by
 #                     cmake/FujiNetRuntime.cmake. Local builds move this pin
 #                     forward automatically (tools/fujinet/update-fujinet-firmware.sh).
 #   zydis             the x86 disassembler (amalgamated release) for the debugger.
@@ -17,14 +18,11 @@
 
 find_package(Git QUIET)
 
-set(BOX86_COMMIT "0c50332b10fe593af859482fb79a85691ca71cd8")
+set(BOX86_COMMIT "e18cededc7f72941fc043cecc86757a70ab783b5")
 set(BOX86_URL "https://github.com/FujiNetWIFI/86Box")
 
-# Temporary: the head of fujinet-firmware PR #2284 (zero-byte WRITE on an open
-# channel), on the tschak909 fork. Move the pin back to master (and the URL to
-# FujiNetWIFI) when #2284 merges.
-set(FUJINET_COMMIT "3cd71d718444c5338fb9ae440b665319bca50c6b")
-set(FUJINET_URL "https://github.com/tschak909/fujinet-firmware")
+set(FUJINET_COMMIT "488e9f32918f2a6bc3b3187af4ea1aa16b088176")
+set(FUJINET_URL "https://github.com/FujiNetWIFI/fujinet-firmware")
 
 set(ZYDIS_VERSION "4.1.0")
 set(ZYDIS_URL "https://github.com/zyantific/zydis/releases/download/v${ZYDIS_VERSION}/zydis-amalgamated.tar.gz")

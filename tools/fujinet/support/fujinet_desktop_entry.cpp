@@ -578,10 +578,10 @@ FUJINET_ENTRY int fujinet_desktop_copy_recent_log(char* output, int maxBytes) {
 static void release_hosts_at_exit()
 {
     std::lock_guard<std::mutex> lock(g_mutex);
-    if (g_running || theFuji == nullptr)
+    if (g_running || SYSTEM_BUS.theFuji == nullptr)
         return;
     for (int i = 0; i < MAX_HOSTS; i++)
-        theFuji->get_host(i)->set_type(HOSTTYPE_UNINITIALIZED);
+        SYSTEM_BUS.theFuji->get_host(i)->set_type(HOSTTYPE_UNINITIALIZED);
 }
 
 FUJINET_ENTRY bool fujinet_desktop_start_runtime(
