@@ -61,6 +61,17 @@ add_custom_command(
   COMMENT "FujiNet boot floppies"
   VERBATIM)
 
+# ---- the ISA card's option ROM (FujiNet's own, fujinet-msdos), embedded ------------
+set(MSDOS_FUJIISA_ROM "${CMAKE_SOURCE_DIR}/tools/disks/fujinet-msdos/FUJIISA.ROM")
+set(MSDOS_FUJIISA_C "${CMAKE_BINARY_DIR}/generated/fujiisa_rom.c")
+add_custom_command(
+  OUTPUT "${MSDOS_FUJIISA_C}"
+  COMMAND "${CMAKE_COMMAND}" -DIN=${MSDOS_FUJIISA_ROM} -DOUT=${MSDOS_FUJIISA_C}
+          -DNAME=msdos_fujiisa_rom -P "${CMAKE_SOURCE_DIR}/cmake/EmbedFile.cmake"
+  DEPENDS "${MSDOS_FUJIISA_ROM}" "${CMAKE_SOURCE_DIR}/cmake/EmbedFile.cmake"
+  COMMENT "FujiNet ISA card ROM"
+  VERBATIM)
+
 # ---- the Help, embedded ---------------------------------------------------------------
 set(MSDOS_HELP_C "${CMAKE_BINARY_DIR}/generated/help_content.c")
 add_custom_command(
@@ -87,6 +98,8 @@ add_library(msdos_session STATIC
   src/iostate.c
   src/memtools.c
   src/prompt.cpp
+  src/fujiisa.c
+  "${MSDOS_FUJIISA_C}"
   src/fujinet_api.c
   src/fujinet_runtime.c
   src/gamepad_sdl.c

@@ -24,7 +24,7 @@ add_custom_command(
   COMMENT "FreeDOS floppy with FUJINET.SYS for the tests")
 add_custom_target(msdos_test_floppy ALL DEPENDS "${_plain}" "${_fnplain}")
 
-foreach(_t session roms bootdisk media profiles input debug netboot fujinet_speed help
+foreach(_t session roms bootdisk media profiles input debug netboot fujinet_speed fujinet_isa help
            hd_reset hostport vidview
            bindings controls pad_assign gamepad gamepad_map
            sound # SOUND agent: sound_test
@@ -46,6 +46,7 @@ add_test(NAME roms COMMAND roms_test)
 add_test(NAME bootdisk COMMAND bootdisk_test)
 add_test(NAME media COMMAND media_test)
 add_test(NAME profiles COMMAND profiles_test)
+add_test(NAME fujinet_isa COMMAND fujinet_isa_test)
 add_test(NAME help COMMAND help_test)
 add_test(NAME hostport COMMAND hostport_test)
 add_test(NAME vidview COMMAND vidview_test)
@@ -80,6 +81,9 @@ foreach(_com 2 1 3 4)
   set_tests_properties(netboot_com${_com} PROPERTIES
     SKIP_RETURN_CODE 77 TIMEOUT 300 RUN_SERIAL ON)
 endforeach()
+# The ISA card: its ROM's banner, then CONFIG from the boot floppy through it
+add_test(NAME netboot_isa COMMAND netboot_test isa)
+set_tests_properties(netboot_isa PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300 RUN_SERIAL ON)
 foreach(_m fifo nofifo)
   add_test(NAME fujinet_speed_${_m} COMMAND fujinet_speed_test ${_m})
   set_tests_properties(fujinet_speed_${_m} PROPERTIES

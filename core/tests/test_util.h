@@ -73,8 +73,10 @@ static inline int test_copy(const char *from, const char *to)
 /* A session in a fresh tree. With FujiNet, its own fnconfig.ini: the SD
    card and no network hosts (tests never touch real servers). With
    glabios, the 5150/5160 run GLaBIOS (GPL; core/tests/fixtures), so CI
-   boots with no IBM ROM. */
-static inline msdossession *test_session_ex(const char *tag, int fujinet, int glabios)
+   boots with no IBM ROM. iface, when not NULL, is every machine's FujiNet
+   interface ("serial" or "isa"; NULL leaves the app's default). */
+static inline msdossession *test_session_iface(const char *tag, int fujinet, int glabios,
+                                               const char *iface)
 {
     char base[512], cfg[600], data[600], path[800];
     msdossession_paths p;
@@ -83,6 +85,15 @@ static inline msdossession *test_session_ex(const char *tag, int fujinet, int gl
     snprintf(cfg, sizeof cfg, "%s/config", base);
     snprintf(data, sizeof data, "%s/data", base);
     test_mkdir(data);
+    if (iface) {
+        /* a bare key: the session makes it every machine's own */
+        test_mkdir(cfg);
+        snprintf(path, sizeof path, "%s/settings.ini", cfg);
+        if ((fp = fopen(path, "w")) != NULL) {
+            fprintf(fp, "fujinet_iface=%s\n", iface);
+            fclose(fp);
+        }
+    }
     memset(&p, 0, sizeof p);
     p.config_dir = cfg;
     p.data_dir = data;
@@ -110,6 +121,12 @@ static inline msdossession *test_session_ex(const char *tag, int fujinet, int gl
                         path) == 0, "copy the GLaBIOS fixture");
     }
     return msdossession_new(&p);
+}
+
+/* The tests written for FujiNet on a COM port. */
+static inline msdossession *test_session_ex(const char *tag, int fujinet, int glabios)
+{
+    return test_session_iface(tag, fujinet, glabios, "serial");
 }
 
 static inline void test_start(msdossession *s, int fujinet)

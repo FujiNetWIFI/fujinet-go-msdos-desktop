@@ -41,6 +41,7 @@ extern "C" {
 #include <86box/io.h>
 typedef void (*char_fujinet_trace_t)(int dir, const uint8_t* buf, size_t len);
 void char_fujinet_set_trace(char_fujinet_trace_t cb);
+void fujinet_isa_set_trace(char_fujinet_trace_t cb);
 }
 
 #include "fuji_names.h"
@@ -986,6 +987,7 @@ void session_debug_free(struct msdossession* s)
 		return;
 	if (gDebug == d) {
 		char_fujinet_set_trace(nullptr);
+		fujinet_isa_set_trace(nullptr);
 		gDebug = nullptr;
 	}
 	{
@@ -1027,6 +1029,7 @@ void session_debug_trace_install(struct msdossession* s)
 {
 	gDebug = msdossession_debugger(s);
 	char_fujinet_set_trace(FujiTrace);
+	fujinet_isa_set_trace(FujiTrace);
 }
 
 // ---------------------------------------------------------------------------
@@ -1932,6 +1935,15 @@ void msdosdebug_fujinet_trace_clear(msdosdebug* d)
 int msdosdebug_uart(msdosdebug* d, char* dst, int dstsz)
 {
 	int n = 0;
+	if (prefs_fujinet_isa(d->s)) {
+		// the card has no UART: its data port, its status/control port and the ROM
+		const int io = prefs_isa_io(d->s);
+		return snprintf(dst, (size_t)dstsz,
+		                "ISA card  data %03Xh  status/control %03Xh  ROM %05lXh\n"
+		                "Link      %s\n",
+		                io, io + 1, prefs_isa_rom(d->s),
+		                msdossession_fujinet_link(d->s) ? "up" : "down");
+	}
 	const int com = msdos_profile_get(prefs_machine(d->s))->pcjr ? 1 : prefs_fujinet_com(d->s);
 	if (!d->Run([&] { n = d86_uart(com, dst, dstsz); }))
 		n = snprintf(dst, (size_t)dstsz, "The PC is off\n");

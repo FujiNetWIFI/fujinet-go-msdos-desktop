@@ -3,7 +3,8 @@
  * each setting resolves to for 86Box.
  *
  * Each machine is a profile: its CPU, RAM, recompiler, cards, drives, ports
- * (FujiNet COM and speed, mouse, game port) and disks are kept per machine
+ * (mouse, game port), FujiNet interface (the ISA card's jumpers, or the COM
+ * port and speed) and disks are kept per machine
  * ("video.ibmxt86"), so switching machines and back keeps each one's own.
  * The picture, the volume and FujiNet on/off are the app's. Choices are
  * stored by 86Box internal name, not by position.
@@ -132,6 +133,25 @@ static const choice com_pcjr[] = {
     { "2", "Built-in serial port (2F8h)", NULL }, { NULL, NULL, NULL }
 };
 
+/* The ISA card's J3 jumpers: IO0/IO1 pick the ports, ROM0/ROM1 the ROM. */
+static const choice iface_choices[] = {
+    { "isa", "ISA card", NULL }, { "serial", "Serial port", NULL }, { NULL, NULL, NULL }
+};
+static const choice isa_io_choices[] = {
+    { "2c0", "2C0h (no jumpers)", NULL },
+    { "2a0", "2A0h (IO0)", NULL },
+    { "280", "280h (IO1)", NULL },
+    { "300", "300h (IO0 + IO1)", NULL },
+    { NULL, NULL, NULL }
+};
+static const choice isa_rom_choices[] = {
+    { "cc000", "CC000h (no jumpers)", NULL },
+    { "c8000", "C8000h (ROM0)", NULL },
+    { "d0000", "D0000h (ROM1)", NULL },
+    { "d8000", "D8000h (ROM0 + ROM1)", NULL },
+    { NULL, NULL, NULL }
+};
+
 static const choice bps_choices[] = {
     { "9600", "9600", NULL }, { "19200", "19200", NULL }, { "38400", "38400", NULL },
     { "57600", "57600", NULL }, { "115200", "115200", NULL }, { NULL, NULL, NULL }
@@ -159,8 +179,9 @@ enum {
     P_VIDEO, P_ASPECT, P_INTSCALE, P_SMOOTH,
     P_SOUND, P_MIDI, P_VOLUME,
     P_FDD_A, P_FDD_B, P_HDC, P_HD_C, P_HD_D,
-    P_COM, P_BPS, P_MOUSE, P_JOYSTICK, P_GAMEPAD,
-    P_FUJINET, P_EXTERNAL, P_EXT_ADDR,
+    P_MOUSE, P_JOYSTICK, P_GAMEPAD,
+    P_FUJINET, P_IFACE, P_COM, P_BPS, P_ISA_IO, P_ISA_ROM, P_ISA_FD4,
+    P_EXTERNAL, P_EXT_ADDR,
     P_COUNT
 };
 
@@ -204,11 +225,6 @@ static const msdos_pref table[P_COUNT] = {
                  MSDOS_PREF_CHOICE, 0, 0, 0, 0, MSDOS_APPLY_RESET },
     [P_HD_D] = { "hd_d_type", "Storage", "Hard disks", "Drive D: type", NULL,
                  MSDOS_PREF_CHOICE, 0, 0, 0, 0, MSDOS_APPLY_RESET },
-    [P_COM] = { "fujinet_com", "Ports", "FujiNet", "FujiNet port",
-                "FUJINET.SYS on the boot floppy follows it",
-                MSDOS_PREF_CHOICE, 1, 0, 0, 0, MSDOS_APPLY_RESET },
-    [P_BPS] = { "fujinet_bps", "Ports", "FujiNet", "FujiNet speed", NULL,
-                MSDOS_PREF_CHOICE, 4, 0, 0, 0, MSDOS_APPLY_RESET },
     [P_MOUSE] = { "mouse", "Ports", "Mouse and joystick", "Mouse",
                   "A serial mouse goes on the first COM port FujiNet is not using",
                   MSDOS_PREF_CHOICE, 0, 0, 0, 0, MSDOS_APPLY_RESET },
@@ -220,6 +236,23 @@ static const msdos_pref table[P_COUNT] = {
     [P_FUJINET] = { "fujinet", "FujiNet", "FujiNet", "FujiNet",
                     "The FujiNet runtime inside the app",
                     MSDOS_PREF_BOOL, 1, 0, 0, 0, MSDOS_APPLY_RESTART },
+    [P_IFACE] = { "fujinet_iface", "FujiNet", "FujiNet", "FujiNet interface",
+                  "How the PC reaches FujiNet",
+                  MSDOS_PREF_CHOICE, 0, 0, 0, 0, MSDOS_APPLY_RESET },
+    [P_COM] = { "fujinet_com", "FujiNet", "Serial port", "COM port",
+                "FUJINET.SYS on the boot floppy follows it",
+                MSDOS_PREF_CHOICE, 1, 0, 0, 0, MSDOS_APPLY_RESET },
+    [P_BPS] = { "fujinet_bps", "FujiNet", "Serial port", "Speed", NULL,
+                MSDOS_PREF_CHOICE, 4, 0, 0, 0, MSDOS_APPLY_RESET },
+    [P_ISA_IO] = { "fujinet_isa_io", "FujiNet", "ISA card", "I/O address",
+                   "Set like the card's IO0 and IO1 jumpers",
+                   MSDOS_PREF_CHOICE, 0, 0, 0, 0, MSDOS_APPLY_RESET },
+    [P_ISA_ROM] = { "fujinet_isa_rom", "FujiNet", "ISA card", "ROM address",
+                    "Set like the card's ROM0 and ROM1 jumpers",
+                    MSDOS_PREF_CHOICE, 0, 0, 0, 0, MSDOS_APPLY_RESET },
+    [P_ISA_FD4] = { "fujinet_isa_fd4", "FujiNet", "ISA card", "Four floppy units (FD4)",
+                    "With a hard disk, FujiNet slots may use floppy units 2 and 3",
+                    MSDOS_PREF_BOOL, 0, 0, 0, 0, MSDOS_APPLY_RESET },
     [P_EXTERNAL] = { "fujinet_external", "FujiNet", "External FujiNet", "Use external FujiNet",
                      "Connect to another FujiNet instead of the built-in one",
                      MSDOS_PREF_BOOL, 0, 0, 0, 0, MSDOS_APPLY_RESET },
@@ -270,7 +303,8 @@ per_machine(int i)
     return i == P_CPU || i == P_RAM || i == P_FPU || i == P_DYNAREC || i == P_VIDEO
         || i == P_SOUND || i == P_MIDI || i == P_FDD_A || i == P_FDD_B || i == P_HDC
         || i == P_HD_C || i == P_HD_D || i == P_COM || i == P_BPS || i == P_MOUSE
-        || i == P_JOYSTICK;
+        || i == P_JOYSTICK || i == P_IFACE || i == P_ISA_IO || i == P_ISA_ROM
+        || i == P_ISA_FD4;
 }
 
 static void
@@ -327,8 +361,11 @@ choices_for(struct msdossession *s, int i)
         case P_FDD_A:
         case P_FDD_B: return fdd_choices;
         case P_HDC: return p->pcjr ? hdc_pcjr : p->xt_hdc ? hdc_xt : hdc_at;
+        case P_IFACE: return iface_choices;
         case P_COM: return p->pcjr ? com_pcjr : com_choices;
         case P_BPS: return bps_choices;
+        case P_ISA_IO: return isa_io_choices;
+        case P_ISA_ROM: return isa_rom_choices;
         case P_MOUSE: return mouse_choices;
         case P_JOYSTICK: return joystick_choices;
         default: return NULL;
@@ -348,8 +385,11 @@ choice_default(struct msdossession *s, int i)
         case P_HD_C:
         case P_HD_D: return "image";
         case P_MIDI: return "none";
+        case P_IFACE: return "isa";
         case P_COM: return "2";
         case P_BPS: return "115200";
+        case P_ISA_IO: return "2c0";
+        case P_ISA_ROM: return "cc000";
         case P_MOUSE: return "none";
         case P_JOYSTICK: return "2axis_2button";
         default: return "";
@@ -421,6 +461,8 @@ device_ok(struct msdossession *s, int i, const char *value)
     return d ? device_is_valid(d, mach) : 1;
 }
 
+static int isa_choice_ok(struct msdossession *s, int i, const char *value);
+
 int
 msdossession_pref_enabled(msdossession *s, int i)
 {
@@ -436,8 +478,16 @@ msdossession_pref_enabled(msdossession *s, int i)
             return prefs_machine(s) >= MSDOS_M_386;
         case P_VIDEO:
         case P_SOUND:
-        case P_COM:
             return !p->pcjr;
+        case P_COM:
+            return !p->pcjr && !prefs_fujinet_isa(s);
+        case P_BPS:
+            return !prefs_fujinet_isa(s);
+        case P_ISA_IO:
+        case P_ISA_ROM:
+            return prefs_fujinet_isa(s);
+        case P_ISA_FD4:
+            return prefs_fujinet_isa(s) && !p->pcjr;   /* a PCjr's ROM allows four */
         case P_MIDI:
             return !p->pcjr;
         case P_FDD_A:
@@ -485,7 +535,33 @@ msdossession_pref_choice_enabled(msdossession *s, int i, int c)
         /* a serial mouse needs a port of its own */
         return 1;
     }
+    if (i == P_ISA_IO || i == P_ISA_ROM)
+        return isa_choice_ok(s, i, cs[c].value);
     return device_ok(s, i, cs[c].value);
+}
+
+/* Where the card may not go: a PCjr only passes C0000h-CFFFFh to its side
+ * bus (D and E go to the cartridge slots), and an XT disk controller has
+ * its own ROM, and on the XT-IDE its own ports, at these addresses. The
+ * XT's controller is fitted only with a disk (cfg86.c). */
+static int
+isa_choice_ok(struct msdossession *s, int i, const char *value)
+{
+    const msdos_profile *p = msdos_profile_get(prefs_machine(s));
+    const int fitted = !p->xt_hdc || *media_hd(s, 0) || *media_hd(s, 1);
+    const char *hdc = fitted ? prefs_hdc(s) : "none";
+    if (i == P_ISA_ROM) {
+        if (p->pcjr)
+            return value[0] == 'c';
+        if (!strncmp(hdc, "st506_xt", 8))
+            return strcmp(value, "c8000") != 0;
+        if (!strcmp(hdc, "xtide"))
+            return strcmp(value, "d0000") != 0;
+        return 1;
+    }
+    if (!strcmp(hdc, "xtide"))
+        return strcmp(value, "300") != 0;
+    return 1;
 }
 
 /* ---- choices ------------------------------------------------------------ */
@@ -892,6 +968,48 @@ msdossession_fujinet_com(msdossession *s)
 }
 
 int
+prefs_fujinet_isa(struct msdossession *s)
+{
+    return !strcmp(resolved_choice(s, P_IFACE), "isa");
+}
+
+int
+msdossession_fujinet_isa(msdossession *s)
+{
+    return prefs_fujinet_isa(s);
+}
+
+int
+prefs_isa_io(struct msdossession *s)
+{
+    return (int) strtol(resolved_choice(s, P_ISA_IO), NULL, 16);
+}
+
+long
+prefs_isa_rom(struct msdossession *s)
+{
+    return strtol(resolved_choice(s, P_ISA_ROM), NULL, 16);
+}
+
+int
+prefs_isa_fd4(struct msdossession *s)
+{
+    return msdossession_pref_get_int(s, P_ISA_FD4) != 0;
+}
+
+void
+msdossession_fujinet_where(msdossession *s, char *out, int outsz)
+{
+    if (!out || outsz <= 0)
+        return;
+    if (prefs_fujinet_isa(s))
+        snprintf(out, (size_t) outsz, "the ISA card (%Xh, ROM %lXh)", prefs_isa_io(s),
+                 prefs_isa_rom(s));
+    else
+        snprintf(out, (size_t) outsz, "COM%d", prefs_fujinet_com(s));
+}
+
+int
 prefs_fujinet_bps(struct msdossession *s)
 {
     int b = atoi(resolved_choice(s, P_BPS));
@@ -933,10 +1051,10 @@ prefs_reset_signature(struct msdossession *s, char *out, int outsz)
         snprintf(hd[d], sizeof hd[d], "%d/%d/%d:%s", spt, heads, cyls, media_hd(s, d));
     }
     snprintf(out, (size_t) outsz,
-             "%d|%s:%u|%d|%d|%d|%s|%s|%s|%s|%s|%s|%s|%s|%d|%d|%s|%s|%s:%d",
+             "%d|%s:%u|%d|%d|%d|%s|%s|%s|%s|%s|%s|%s|%s|%d|%d|%s|%s|%s:%d|%d:%X:%lX:%d",
              prefs_machine(s), c.family, (unsigned) c.speed, prefs_ram_kb(s), prefs_fpu(s),
              prefs_int(s, "dynarec"), prefs_video(s), prefs_sound(s), prefs_midi(s),
              prefs_fdd_type(s, 0), prefs_fdd_type(s, 1), prefs_hdc(s), hd[0], hd[1],
              prefs_fujinet_com(s), prefs_fujinet_bps(s), prefs_mouse(s), prefs_joystick(s), boip_host,
-             boip_port);
+             boip_port, prefs_fujinet_isa(s), prefs_isa_io(s), prefs_isa_rom(s), prefs_isa_fd4(s));
 }

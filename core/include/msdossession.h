@@ -584,16 +584,20 @@ int         msdossession_fujinet_running(const msdossession *s);
 /* 1 when the machine's FujiNet is another instance (the built-in one is not
  * started). */
 int         msdossession_fujinet_external(const msdossession *s);
-/* "host:port" the FujiNet COM device connects to. */
+/* "host:port" the FujiNet COM device or ISA card connects to. */
 const char *msdossession_boip_endpoint(const msdossession *s);
-int         msdossession_fujinet_link(msdossession *s);   /* the COM device is connected */
+int         msdossession_fujinet_link(msdossession *s);   /* the COM device or card is connected */
 const char *msdossession_fujinet_webui_url(const msdossession *s);
 int         msdossession_fujinet_copy_log(msdossession *s, char *dst, int max);
 int         msdossession_fujinet_restart(msdossession *s);
 unsigned    msdossession_fujinet_generation(msdossession *s);
 int         msdossession_fujinet_last_event(msdossession *s, char *dst, int dstsz);
-/* The COM port FujiNet is on: 1-4. */
+/* The COM port setting: 1-4 (used when FujiNet is not on the ISA card). */
 int         msdossession_fujinet_com(msdossession *s);
+/* 1 when FujiNet is on the ISA card, 0 on the COM port. */
+int         msdossession_fujinet_isa(msdossession *s);
+/* Where FujiNet is, for text: "COM2" or "the ISA card (2C0h, ROM CC000h)". */
+void        msdossession_fujinet_where(msdossession *s, char *out, int outsz);
 
 /* ---- paths, status and the debugger ----------------------------------------- */
 const char *msdossession_config_path(const msdossession *s);

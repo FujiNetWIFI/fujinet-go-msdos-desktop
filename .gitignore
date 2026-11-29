@@ -22,6 +22,7 @@ tools/fujinet/work/
 tools/roms/*
 !tools/roms/*.py
 !tools/disks/freedos/bootsect.bin
+!tools/disks/fujinet-msdos/FUJIISA.ROM
 !core/tests/fixtures/**
 
 .cache/

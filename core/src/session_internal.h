@@ -127,7 +127,12 @@ int  prefs_hd_type(struct msdossession *s, int drive, int *spt, int *heads, int 
                    const char **bus);
 int  prefs_fujinet_com(struct msdossession *s);
 int  prefs_fujinet_bps(struct msdossession *s);
-/* The external-FujiNet switch, and where the COM device connects (the
+/* FujiNet on the ISA card (else on the COM port), and the card's jumpers. */
+int  prefs_fujinet_isa(struct msdossession *s);
+int  prefs_isa_io(struct msdossession *s);
+long prefs_isa_rom(struct msdossession *s);
+int  prefs_isa_fd4(struct msdossession *s);
+/* The external-FujiNet switch, and where the COM device or card connects (the
  * address field when it is on and valid, else loopback and the BoIP port). */
 int  prefs_external(struct msdossession *s);
 void prefs_boip_target(struct msdossession *s, char *host, int hostsz, int *port);
@@ -135,6 +140,10 @@ const char *prefs_mouse(struct msdossession *s);
 const char *prefs_joystick(struct msdossession *s);
 /* A signature of everything a hard reset takes in. */
 void prefs_reset_signature(struct msdossession *s, char *out, int outsz);
+
+/* fujiisa.c: the ISA card's option ROM, written out for 86Box; 0 and its
+ * absolute path, or -1 (the error is set). */
+int  fujiisa_rom_path(struct msdossession *s, char *out, int outsz);
 
 /* cfg86.c: 86box.cfg from the settings and the drives */
 int  cfg86_write(struct msdossession *s, const char *path);

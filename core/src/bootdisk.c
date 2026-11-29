@@ -1,7 +1,8 @@
 /*
  * The FujiNet boot floppy: the embedded image for the drive's size, written
  * to <data>/disks, with CONFIG.SYS rewritten in place to match the FujiNet
- * COM port and speed.
+ * COM port and speed. With FujiNet on the ISA card, CONFIG.SYS loads no
+ * driver: the card's ROM does FUJINET.SYS's and FUJIPRN.SYS's work.
  *
  * A floppy the user has written to stays theirs: a newer embedded image
  * replaces it only while it still matches what was last written (the
@@ -81,17 +82,21 @@ write_image(const msdos_bootdisk_image *img, const char *path)
     return fclose(f);
 }
 
-/* The same text tools/disks/make-boot-floppy.py writes, padded with REM
- * lines to the fixed size. */
+/* The same text tools/disks/make-boot-floppy.py writes (port 0: the ISA
+ * card's, without the drivers), padded with REM lines to the fixed size. */
 static void
 config_sys(char *out, uint32_t size, int port, int bps, int dos2)
 {
+    char drivers[96] = "";
+    if (port)
+        snprintf(drivers, sizeof drivers,
+                 "DEVICE=FUJINET.SYS FUJI_PORT=%d FUJI_BPS=%d\r\n"
+                 "DEVICE=FUJIPRN.SYS\r\n", port, bps);
     /* PC-DOS 2.x has no LASTDRIVE and no REM: it ends in ^Z and spaces */
     int n = snprintf(out, size + 1,
-                     "DEVICE=FUJINET.SYS FUJI_PORT=%d FUJI_BPS=%d\r\n"
-                     "DEVICE=FUJIPRN.SYS\r\n"
+                     "%s"
                      "%sFILES=20\r\n"
-                     "BUFFERS=20\r\n", port, bps, dos2 ? "" : "LASTDRIVE=Z\r\n");
+                     "BUFFERS=20\r\n", drivers, dos2 ? "" : "LASTDRIVE=Z\r\n");
     if (dos2) {
         memset(out + n, ' ', size - (uint32_t) n);
         out[n] = 0x1A;
@@ -163,7 +168,8 @@ bootdisk_path(struct msdossession *s, const char *fdd_type, char *out, int outsz
             return -1;
         }
     }
-    update_config_sys(img, path, prefs_fujinet_com(s), prefs_fujinet_bps(s));
+    update_config_sys(img, path, prefs_fujinet_isa(s) ? 0 : prefs_fujinet_com(s),
+                      prefs_fujinet_bps(s));
 
     crc = file_crc(path, &ok);
     f = fopen(stamp, "w");

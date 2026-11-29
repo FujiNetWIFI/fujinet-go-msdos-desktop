@@ -155,9 +155,11 @@ cfg86_write(struct msdossession *s, const char *path)
     }
     fprintf(f, "\n");
 
-    /* COM ports: FujiNet's, and the first other one for a serial mouse */
+    /* COM ports: FujiNet's (unless it is on the ISA card), and the first
+     * other one for a serial mouse */
     {
-        const int fn = prefs_fujinet_com(s);
+        const int isa = prefs_fujinet_isa(s);
+        const int fn = isa ? 0 : prefs_fujinet_com(s);
         int mouse_com = 0;
         if (!strcmp(prefs_mouse(s), "msserial"))
             for (int c = 1; c <= 4 && !mouse_com; c++)
@@ -166,7 +168,8 @@ cfg86_write(struct msdossession *s, const char *path)
         fprintf(f, "[Ports (COM & LPT)]\n");
         if (p->pcjr) {
             /* the PCjr's own 8250 (2F8h) is its first COM device */
-            fprintf(f, "serial1_device = fujinet\n");
+            if (!isa)
+                fprintf(f, "serial1_device = fujinet\n");
         } else {
             for (int c = 1; c <= 4; c++) {
                 const int on = (c <= 2) || c == fn || c == mouse_com;
@@ -176,7 +179,7 @@ cfg86_write(struct msdossession *s, const char *path)
             }
         }
         fprintf(f, "\n");
-        {
+        if (!isa) {
             const int slot = p->pcjr ? 1 : fn;
             char boip_host[64];
             int boip_port;
@@ -241,13 +244,33 @@ cfg86_write(struct msdossession *s, const char *path)
     }
     fprintf(f, "\n");
 
-    /* RAM past the 5150 board's 256K is on an ISA card */
+    /* RAM past the 5150 board's 256K is on an ISA card, and FujiNet may be
+     * on its own. Both go under one [Other peripherals]: 86Box reads only
+     * the first section of a name. */
     {
-        int kb = prefs_ram_kb(s);
-        if (kb > p->board_ram_max && !p->pcjr) {
-            fprintf(f, "[Other peripherals]\nisamem0_type = genericxt\n\n");
+        const int kb = prefs_ram_kb(s);
+        const int mem = kb > p->board_ram_max && !p->pcjr;
+        char rom[MSDOS_PATH_MAX + 48];
+        const int isa = prefs_fujinet_isa(s) && fujiisa_rom_path(s, rom, sizeof rom) == 0;
+        if (mem || isa) {
+            fprintf(f, "[Other peripherals]\n");
+            if (mem)
+                fprintf(f, "isamem0_type = genericxt\n");
+            if (isa)
+                fprintf(f, "isarom0_type = fujinet_isa\n");
+            fprintf(f, "\n");
+        }
+        if (mem)
             fprintf(f, "[Generic PC/XT Memory Expansion #1]\nstart = %d\nsize = %d\n\n",
                     p->board_ram_max, kb - p->board_ram_max);
+        if (isa) {
+            char boip_host[64];
+            int boip_port;
+            prefs_boip_target(s, boip_host, sizeof boip_host, &boip_port);
+            fprintf(f, "[FujiNet ISA #1]\nbase = %04X\nbios_addr = %05lX\nfd4 = %d\n",
+                    prefs_isa_io(s), prefs_isa_rom(s), prefs_isa_fd4(s));
+            put_path(f, "rom_file", rom);
+            fprintf(f, "host = %s\nport = %d\n\n", boip_host, boip_port);
         }
     }
 

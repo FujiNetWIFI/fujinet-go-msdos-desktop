@@ -23,6 +23,7 @@ extern "C" {
 #include "msdos_host.h"
 #include "screen_text.h"
 int char_fujinet_connected(void);
+int fujinet_isa_connected(void);
 }
 
 SessionImpl* Impl(msdossession* s)
@@ -212,7 +213,8 @@ const char* msdossession_last_error(const msdossession* s)
 static void settle_choices(msdossession* s)
 {
 	static const char* const keys[] = { "video", "sound", "midi", "fdd_a", "fdd_b", "hdc",
-	                                    "mouse", nullptr };
+	                                    "fujinet_isa_io", "fujinet_isa_rom", "mouse",
+	                                    nullptr };
 	for (int k = 0; keys[k]; k++) {
 		int i = msdossession_pref_find(keys[k]);
 		if (i < 0 || !msdossession_pref_enabled(s, i))
@@ -521,7 +523,7 @@ void msdossession_set_volume(msdossession* s, int percent)
 int msdossession_fujinet_link(msdossession* s)
 {
 	return s->running && (s->fujinet_wanted || s->fujinet_external)
-	               && char_fujinet_connected() > 0 ? 1 : 0;
+	               && char_fujinet_connected() + fujinet_isa_connected() > 0 ? 1 : 0;
 }
 
 int msdossession_fujinet_external(const msdossession* s)
@@ -548,15 +550,16 @@ const char* msdossession_sd_path(const msdossession* s) { return s->fujinet_sd; 
 int msdossession_status(msdossession* s, char* dst, int dstsz)
 {
 	SessionImpl* im = Impl(s);
+	const std::string where = prefs_fujinet_isa(s) ? std::string("the ISA card")
+	                                               : "COM" + std::to_string(prefs_fujinet_com(s));
 	std::string fn;
 	if (s->fujinet_external)
-		fn = msdossession_fujinet_link(s)
-		         ? "External FujiNet on COM" + std::to_string(prefs_fujinet_com(s))
-		         : "External FujiNet waiting";
+		fn = msdossession_fujinet_link(s) ? "External FujiNet on " + where
+		                                  : "External FujiNet waiting";
 	else if (!s->fujinet_wanted)
 		fn = "FujiNet off";
 	else if (msdossession_fujinet_link(s))
-		fn = "FujiNet on COM" + std::to_string(prefs_fujinet_com(s));
+		fn = "FujiNet on " + where;
 	else if (msdossession_fujinet_running(s))
 		fn = "FujiNet waiting";
 	else
