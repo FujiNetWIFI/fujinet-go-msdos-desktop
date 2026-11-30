@@ -64,7 +64,17 @@
     <!-- The CURRENT release templates its version from @PROJECT_VERSION@, so
          it cannot disagree with the tree; past releases are literal. The
          release job checks that this first entry is still a template. -->
-    <release version="@PROJECT_VERSION@" date="2026-11-29">
+    <release version="@PROJECT_VERSION@" date="2026-11-30">
+      <description>
+        <p>
+          On a PC with a hard disk, FujiNet's slots now get drive letters under DOS. FUJINET.SYS loads next to the card's ROM, carries its calls through it, and gives all eight slots letters after the hard disk (D: to K: with one hard disk); CONFIG and FMOUNT show them. CONFIG's exit now boots FujiNet slot 1 itself instead of rebooting: on the Pentium the card lost its boot flag in the reboot, so the hard disk booted instead.
+        </p>
+        <p>
+          The card's ROM is fujinet-msdos 590bdb9, FUJINET.SYS on the built-in boot floppies is the same build, and FujiNet's firmware moves to current master. The built-in boot floppy loads FUJINET.SYS on the ISA card when a hard disk is attached. A hard disk image with its own FUJINET.SYS needs the one from the built-in boot floppy copied over it.
+        </p>
+      </description>
+    </release>
+    <release version="0.11.1" date="2026-11-29">
       <description>
         <p>
           The card's ROM and CONFIG are fixed in three places. CONFIG run before DOS (SPACE at the ROM's prompt) shows the drive letters your FujiNet slots get once slot 1 boots; on a machine with a hard disk it showed none. A Pentium with an Award BIOS no longer freezes on a blue screen when CONFIG is started from the hard disk: the ROM now keeps FujiNet's INT F5h from being overwritten by the BIOS's boot code. CONFIG's Lobby key boots the lobby through the card, and CONFIG says so, instead of hanging, when no FujiNet is present.
