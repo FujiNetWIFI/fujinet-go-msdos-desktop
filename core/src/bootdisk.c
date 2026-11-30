@@ -2,7 +2,9 @@
  * The FujiNet boot floppy: the embedded image for the drive's size, written
  * to <data>/disks, with CONFIG.SYS rewritten in place to match the FujiNet
  * COM port and speed. With FujiNet on the ISA card, CONFIG.SYS loads no
- * driver: the card's ROM does FUJINET.SYS's and FUJIPRN.SYS's work.
+ * driver: the card's ROM does FUJINET.SYS's and FUJIPRN.SYS's work. Except with
+ * a hard disk: the ROM has no BIOS unit left for a slot there, so FUJINET.SYS
+ * loads and carries its calls over the ROM, and DOS letters every slot.
  *
  * A floppy the user has written to stays theirs: a newer embedded image
  * replaces it only while it still matches what was last written (the
@@ -83,12 +85,15 @@ write_image(const msdos_bootdisk_image *img, const char *path)
 }
 
 /* The same text tools/disks/make-boot-floppy.py writes (port 0: the ISA
- * card's, without the drivers), padded with REM lines to the fixed size. */
+ * card's, without the drivers; port -1: the ISA card's with FUJINET.SYS, for a
+ * hard-disk machine), padded with REM lines to the fixed size. */
 static void
 config_sys(char *out, uint32_t size, int port, int bps, int dos2)
 {
     char drivers[96] = "";
-    if (port)
+    if (port < 0)
+        snprintf(drivers, sizeof drivers, "DEVICE=FUJINET.SYS\r\n");
+    else if (port)
         snprintf(drivers, sizeof drivers,
                  "DEVICE=FUJINET.SYS FUJI_PORT=%d FUJI_BPS=%d\r\n"
                  "DEVICE=FUJIPRN.SYS\r\n", port, bps);
@@ -168,8 +173,13 @@ bootdisk_path(struct msdossession *s, const char *fdd_type, char *out, int outsz
             return -1;
         }
     }
-    update_config_sys(img, path, prefs_fujinet_isa(s) ? 0 : prefs_fujinet_com(s),
-                      prefs_fujinet_bps(s));
+    {
+        /* the ISA card: no driver, unless a hard disk leaves the ROM no unit for a slot */
+        const int hd = *media_hd(s, 0) || *media_hd(s, 1);
+        update_config_sys(img, path,
+                          prefs_fujinet_isa(s) ? (hd ? -1 : 0) : prefs_fujinet_com(s),
+                          prefs_fujinet_bps(s));
+    }
 
     crc = file_crc(path, &ok);
     f = fopen(stamp, "w");

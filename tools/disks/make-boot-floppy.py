@@ -38,7 +38,8 @@ IMAGES = (("360", 360), ("720", 720), ("1440", 1440))
 
 def config_sys(port=2, bps=115200, dos2=False):
     """The CONFIG.SYS text, padded to CONFIG_SYS_SIZE (bootdisk.c makes the
-    same text; keep them in step). PC-DOS 2.x has no LASTDRIVE and no REM in
+    same text for the COM port; for the ISA card it drops the drivers, or keeps
+    only "DEVICE=FUJINET.SYS" with a hard disk; keep them in step). PC-DOS 2.x has no LASTDRIVE and no REM in
     CONFIG.SYS, so its padding is ^Z (end of file) and spaces."""
     text = ("DEVICE=FUJINET.SYS FUJI_PORT=%d FUJI_BPS=%d\r\n"
             "DEVICE=FUJIPRN.SYS\r\n"

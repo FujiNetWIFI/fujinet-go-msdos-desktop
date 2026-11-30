@@ -154,6 +154,18 @@ int main(void)
           && strstr(t, "LASTDRIVE=Z\r\nFILES=20\r\n"), "CONFIG.SYS with a driver");
     free(t);
 
+    /* with a hard disk the ROM has no unit for a slot: FUJINET.SYS loads (over the ROM) */
+    {
+        char msg[256];
+        CHECK(msdossession_hd_attach(s, 0, "/nonexistent/c.img", msg, sizeof msg) == 0, "%s", msg);
+    }
+    t = config_sys(s);
+    CHECK(strstr(t, "DEVICE=FUJINET.SYS\r\nLASTDRIVE=Z\r\nFILES=20\r\n")
+          && !strstr(t, "DEVICE=FUJIPRN.SYS") && !strstr(t, "FUJI_PORT=2"),
+          "CONFIG.SYS with a hard disk");
+    free(t);
+    msdossession_hd_detach(s, 0);
+
     /* an XT disk controller has its ROM at C8000h; the XT-IDE also 300h and
        D0000h. With no disk, the XT has no controller. */
     CHECK(offered(s, "fujinet_isa_rom", "C8000h") && offered(s, "fujinet_isa_io", "300h"),
