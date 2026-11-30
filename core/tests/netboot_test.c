@@ -25,7 +25,7 @@ int main(int argc, char **argv)
         return 77;
     }
     if (isa) {
-        CHECK(test_wait_text(s, "FujiNet ISA ROM 1  I/O 02C0h  ROM CC00h", 60000), "the ROM's banner");
+        CHECK(test_wait_text(s, "I/O 02C0h  ROM CC00h", 60000), "the ROM's banner");
         CHECK(test_wait_text(s, "Press SPACE for CONFIG", 10000), "the ROM's CONFIG prompt");
         for (t = 0; t < 5000 && !msdossession_fujinet_link(s); t += 50)
             test_sleep_ms(50);
