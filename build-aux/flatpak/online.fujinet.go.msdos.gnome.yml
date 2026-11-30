@@ -127,7 +127,7 @@ modules:
       # Pinned exactly as cmake/Dependencies.cmake (FUJINET_COMMIT).
       - type: git
         url: https://github.com/FujiNetWIFI/fujinet-firmware
-        commit: 488e9f32918f2a6bc3b3187af4ea1aa16b088176
+        commit: 6912b45c189d7f18553fd2d9d7e963382060788d
         dest: third_party/fujinet-firmware
       # Same reasoning: the sandboxed build step has no network access, but
       # tools/fujinet/build-fujinet-desktop.sh needs mbedTLS 3.x and
