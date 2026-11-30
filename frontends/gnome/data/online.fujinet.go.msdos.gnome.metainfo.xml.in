@@ -67,6 +67,16 @@
     <release version="@PROJECT_VERSION@" date="2026-11-29">
       <description>
         <p>
+          The card's ROM and CONFIG are fixed in three places. CONFIG run before DOS (SPACE at the ROM's prompt) shows the drive letters your FujiNet slots get once slot 1 boots; on a machine with a hard disk it showed none. A Pentium with an Award BIOS no longer freezes on a blue screen when CONFIG is started from the hard disk: the ROM now keeps FujiNet's INT F5h from being overwritten by the BIOS's boot code. CONFIG's Lobby key boots the lobby through the card, and CONFIG says so, instead of hanging, when no FujiNet is present.
+        </p>
+        <p>
+          The card's ROM is fujinet-msdos 8c56594, FUJINET.SYS on the built-in boot floppies is the same build, and FujiNet's firmware moves to current master (CONFIG ef48556). A hard disk image with its own CONFIG.EXE needs the one from the built-in boot floppy copied over it.
+        </p>
+      </description>
+    </release>
+    <release version="0.11.0" date="2026-11-29">
+      <description>
+        <p>
           FujiNet's ISA card: each machine can have FujiNet on the FujiNet PC card, as on the real hardware, or on a serial port as before. The card is the default; choose in Preferences ▸ FujiNet ▸ FujiNet interface. Its I/O address (2C0h, 2A0h, 280h or 300h) and ROM address (CC000h, C8000h, D0000h or D8000h) are set like the real card's J3 jumpers, and the PCjr takes it on its side bus.
         </p>
         <p>
