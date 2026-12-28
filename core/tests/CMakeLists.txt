@@ -25,7 +25,7 @@ add_custom_command(
 add_custom_target(msdos_test_floppy ALL DEPENDS "${_plain}" "${_fnplain}")
 
 foreach(_t session roms bootdisk media profiles input debug netboot fujinet_speed fujinet_isa help
-           hd_reset hostport vidview
+           hd_reset pcjr_card hostport vidview
            bindings controls pad_assign gamepad gamepad_map
            sound # SOUND agent: sound_test
            expr memtools prompt) # ENGINE agent: pure engine tests, no PC
@@ -76,6 +76,11 @@ set_tests_properties(session input debug PROPERTIES TIMEOUT 300)
 # Needs a hard disk controller ROM (MSDOS_TEST_ROMS), which CI has not.
 add_test(NAME hd_reset COMMAND hd_reset_test)
 set_tests_properties(hd_reset PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+# Needs the PCjr's BIOS (MSDOS_TEST_ROMS), which CI has not.
+foreach(_kb 128 640)
+  add_test(NAME pcjr_card_${_kb}k COMMAND pcjr_card_test ${_kb})
+  set_tests_properties(pcjr_card_${_kb}k PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+endforeach()
 foreach(_com 2 1 3 4)
   add_test(NAME netboot_com${_com} COMMAND netboot_test ${_com})
   set_tests_properties(netboot_com${_com} PROPERTIES

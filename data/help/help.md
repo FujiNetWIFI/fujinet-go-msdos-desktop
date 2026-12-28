@@ -487,6 +487,8 @@ real card's J3 (see [FujiNet settings](#fujinet-settings)).
   slots only up to two floppy units, unless **Four floppy units (FD4)** is
   on.
 - **Printer**: the ROM is FujiNet's printer on the next free LPT.
+- **Memory**: the ROM takes 2K. On a 128K PCjr that is below the 16-colour
+  screen, which leaves DOS 94K.
 - `FUJINET.SYS` doesn't load while the ROM is there, and FujiNet's DOS
   programs and CONFIG use the ROM.
 - A disk image of more than 255 tracks reads as *not ready* through the
