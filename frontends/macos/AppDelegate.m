@@ -1150,6 +1150,7 @@ static BOOL envOn(const char *name)
     if (i >= 0) msdossession_pref_set_int(_session, i, !msdossession_pref_get_int(_session, i));
     msdossession_settings_flush(_session);
     [self applyView];
+    [_settings refreshRows];
 }
 
 - (void)toggleAspect:(id)sender { (void)sender; [self togglePref:"aspect43"]; }
@@ -1189,26 +1190,26 @@ static BOOL envOn(const char *name)
     (void)sender;
     if (!_settings) {
         __weak MSDOSAppDelegate *weakSelf = self;
-        _settings = [[MSDOSSettingsWindow alloc] initWithSession:_session
-            onLive:^{ [weakSelf applyView]; }
-            onMachine:^{
-                MSDOSAppDelegate *me = weakSelf;
-                if (me) [me->_controllers refresh];
-            }
-            onImport:^(NSString *message) {
-                MSDOSAppDelegate *me = weakSelf;
-                if (!me) return;
-                if (message.length) [me toast:message];
-                [me settingsChanged];
-            }
-            onClosed:^(int applied) {
-                MSDOSAppDelegate *me = weakSelf;
-                if (!me || me->_quitting) return;
-                [me settingsChanged];
-                if (applied == MSDOS_APPLY_RESET) [me toast:@"Reset with the new configuration"];
-                else if (applied == MSDOS_APPLY_RESTART) [me toast:@"FujiNet restarted"];
-                [me startPC];   /* a BIOS imported here: the PC comes up */
-            }];
+        _settings = [[MSDOSSettingsWindow alloc] initWithSession:_session];
+        _settings.onLive = ^{ [weakSelf applyView]; };
+        _settings.onMachine = ^{
+            MSDOSAppDelegate *me = weakSelf;
+            if (me) [me->_controllers refresh];
+        };
+        _settings.onImported = ^(NSString *message) {
+            MSDOSAppDelegate *me = weakSelf;
+            if (!me) return;
+            if (message.length) [me toast:message];
+            [me settingsChanged];
+        };
+        _settings.onClosed = ^(int applied) {
+            MSDOSAppDelegate *me = weakSelf;
+            if (!me || me->_quitting) return;
+            [me settingsChanged];
+            if (applied == MSDOS_APPLY_RESET) [me toast:@"Reset with the new configuration"];
+            else if (applied == MSDOS_APPLY_RESTART) [me toast:@"FujiNet restarted"];
+            [me startPC];   /* a BIOS imported here: the PC comes up */
+        };
     }
     [_settings show];
 }
