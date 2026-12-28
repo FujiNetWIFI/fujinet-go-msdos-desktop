@@ -64,7 +64,17 @@
     <!-- The CURRENT release templates its version from @PROJECT_VERSION@, so
          it cannot disagree with the tree; past releases are literal. The
          release job checks that this first entry is still a template. -->
-    <release version="@PROJECT_VERSION@" date="2026-11-30">
+    <release version="@PROJECT_VERSION@" date="2026-12-28">
+      <description>
+        <p>
+          16-colour programs work on the PCjr with the FujiNet ISA card, the default. The card's ROM kept the PC's timer and disk hooks in the memory the 320x200 16-colour screen uses, so M.U.L.E. hung as it cleared the screen, and FujiNet Golf ran in 4 colours. The ROM now keeps them below that screen, or at the top of memory on a PCjr with more than 128K. On a 128K PCjr DOS has 16K less memory with the card.
+        </p>
+        <p>
+          The card's ROM is fujinet-msdos 1b70ade. With jrConfig on the PCjr, FujiNet's drives stay after its restart, and its /V32, /R and /S0 options work.
+        </p>
+      </description>
+    </release>
+    <release version="0.11.2" date="2026-11-30">
       <description>
         <p>
           On a PC with a hard disk, FujiNet's slots now get drive letters under DOS. FUJINET.SYS loads next to the card's ROM, carries its calls through it, and gives all eight slots letters after the hard disk (D: to K: with one hard disk); CONFIG and FMOUNT show them. CONFIG's exit now boots FujiNet slot 1 itself instead of rebooting: on the Pentium the card lost its boot flag in the reboot, so the hard disk booted instead.
