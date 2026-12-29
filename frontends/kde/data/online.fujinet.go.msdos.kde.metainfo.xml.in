@@ -67,6 +67,13 @@
     <release version="@PROJECT_VERSION@" date="2026-12-28">
       <description>
         <p>
+          macOS: the Settings window is laid out again, with Machine, Display, Sound, Storage, Ports, FujiNet and ROMs panes chosen from its toolbar.
+        </p>
+      </description>
+    </release>
+    <release version="0.11.3" date="2026-12-28">
+      <description>
+        <p>
           16-colour programs work on the PCjr with the FujiNet ISA card, the default. The card's ROM kept the PC's timer and disk hooks in the memory the 320x200 16-colour screen uses, so M.U.L.E. hung as it cleared the screen, and FujiNet Golf ran in 4 colours. The ROM now keeps them below that screen, or at the top of memory on a PCjr with more than 128K. On a 128K PCjr DOS has 16K less memory with the card.
         </p>
         <p>
