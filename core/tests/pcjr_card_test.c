@@ -44,14 +44,15 @@ static int wait_card(msdosdebug *d, int ms)
     return 0;
 }
 
-/* The prompt after AUTOEXEC. Until then COMMAND.COM runs at the top of DOS's
-   memory, inside the 16-colour screen, with INT 24h there, card or not. */
-static int wait_prompt(msdossession *s, int ms)
+/* CONFIG, which AUTOEXEC runs; no FujiNet answers it here. Until then
+   COMMAND.COM runs at the top of DOS's memory, inside the 16-colour screen,
+   with INT 24h there, card or not. */
+static int wait_config(msdossession *s, int ms)
 {
-    char text[8192], *echo;
+    char text[8192];
     for (int t = 0; t < ms; t += 100) {
         if (msdossession_copy_screen_text(s, text, sizeof text) > 0
-            && (echo = strstr(text, "ECHO OFF")) && strstr(echo, "A>"))
+            && strstr(text, "COULD NOT READ SLOTS"))
             return 1;
         test_sleep_ms(100);
     }
@@ -76,7 +77,7 @@ static void check_screen_free(const char *rom, int ram_kb)
     d = msdossession_debugger(s);
     msdossession_set_warp(s, 1);
     CHECK(wait_card(d, 120000), "%dK: the card's ROM never set INT F5h", ram_kb);
-    CHECK(wait_prompt(s, 60000), "%dK: no DOS prompt", ram_kb);
+    CHECK(wait_config(s, 60000), "%dK: CONFIG never came up", ram_kb);
     test_sleep_ms(500);
 
     for (int n = 0; n <= 0xF5; n = n == 0x7F ? 0xF5 : n + 1) {
