@@ -18,10 +18,10 @@
 
 find_package(Git QUIET)
 
-set(BOX86_COMMIT "024fe6e22ee762ca0b212a61a7921f4b445194a9")
+set(BOX86_COMMIT "88fb50200088daafdaeef64d528fabe7c4a2e5cc")
 set(BOX86_URL "https://github.com/FujiNetWIFI/86Box")
 
-set(FUJINET_COMMIT "d920443ca24d1a32dc039ac5a9a2aeb83dce1ec4")
+set(FUJINET_COMMIT "f497ee46cff24896499041d317cbc72346b85888")
 set(FUJINET_URL "https://github.com/FujiNetWIFI/fujinet-firmware")
 
 set(ZYDIS_VERSION "4.1.0")

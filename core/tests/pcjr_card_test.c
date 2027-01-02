@@ -1,8 +1,8 @@
 /* The ISA card in a PCjr: its ROM keeps its RAM block (the timer's and the
-   disk's vectors point there) out of 96K-128K, the screen of the 16-colour
-   modes, and the PC runs on after a program clears that screen. CI has no
-   PCjr BIOS: set MSDOS_TEST_ROMS to a folder with machines/ibmpcjr/bios.rom
-   (an 86Box ROM set), else SKIP (77). */
+   disk's vectors point there) on the card. That is out of 96K-128K, the screen
+   of the 16-colour modes, so the PC runs on after a program clears it, and DOS
+   keeps its 112K. CI has no PCjr BIOS: set MSDOS_TEST_ROMS to a folder with
+   machines/ibmpcjr/bios.rom (an 86Box ROM set), else SKIP (77). */
 #include "test_util.h"
 #include "msdosdebug.h"
 
@@ -44,6 +44,20 @@ static int wait_card(msdosdebug *d, int ms)
     return 0;
 }
 
+/* The prompt after AUTOEXEC. Until then COMMAND.COM runs at the top of DOS's
+   memory, inside the 16-colour screen, with INT 24h there, card or not. */
+static int wait_prompt(msdossession *s, int ms)
+{
+    char text[8192], *echo;
+    for (int t = 0; t < ms; t += 100) {
+        if (msdossession_copy_screen_text(s, text, sizeof text) > 0
+            && (echo = strstr(text, "ECHO OFF")) && strstr(echo, "A>"))
+            return 1;
+        test_sleep_ms(100);
+    }
+    return 0;
+}
+
 static void check_screen_free(const char *rom, int ram_kb)
 {
     static const uint8_t clear[SCREEN_SIZE];
@@ -51,6 +65,7 @@ static void check_screen_free(const char *rom, int ram_kb)
     msdossession *s;
     msdosdebug *d;
     uint32_t before, now;
+    uint8_t dos_kb[2] = {0};
     snprintf(tag, sizeof tag, "pcjrcard%d", ram_kb);
     s = test_session_iface(tag, 0, 0, "isa");
     CHECK(s, "new");
@@ -61,7 +76,8 @@ static void check_screen_free(const char *rom, int ram_kb)
     d = msdossession_debugger(s);
     msdossession_set_warp(s, 1);
     CHECK(wait_card(d, 120000), "%dK: the card's ROM never set INT F5h", ram_kb);
-    test_sleep_ms(1000);
+    CHECK(wait_prompt(s, 60000), "%dK: no DOS prompt", ram_kb);
+    test_sleep_ms(500);
 
     for (int n = 0; n <= 0xF5; n = n == 0x7F ? 0xF5 : n + 1) {
         const uint32_t at = vector_addr(d, n);
@@ -70,6 +86,9 @@ static void check_screen_free(const char *rom, int ram_kb)
     }
 
     CHECK(msdosdebug_write(d, SCREEN, clear, SCREEN_SIZE) == (int)SCREEN_SIZE, "clear the screen");
+    msdosdebug_read(d, 0x413, dos_kb, 2);
+    CHECK((dos_kb[0] | dos_kb[1] << 8) == 112, "%dK: the card leaves DOS %dK, not 112K", ram_kb,
+          dos_kb[0] | dos_kb[1] << 8);
     before = now = bios_ticks(d);
     for (int t = 0; t < 10000 && now - before < 18; t += 100) {
         test_sleep_ms(100);
